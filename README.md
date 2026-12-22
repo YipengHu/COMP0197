@@ -1,18 +1,40 @@
 # COMP0197: Applied Deep Learning
 [UCL Module](https://www.ucl.ac.uk/module-catalogue/modules/applied-deep-learning-COMP0197) | [CS](https://www.ucl.ac.uk/computer-science/) | [UCL Moodle Page]()
->Term 2, Academic Year 2025-26 
+>Term 2, Academic Year 2026-27 
 
 ## 1. Development environment
-The module tutorials (see bellow) and coursework use Python, NumPy and an option between TensorFlow and PyTorch. The [development environment](docs/dev.md) document contains details of the supported development environment, though it is not mandatory.  
+The worked examples and the coursework starting code use Python and PyTorch. The older tutorials offer an option between TensorFlow and PyTorch. The [development environment](docs/dev.md) document contains details of the supported development environment, though it is not mandatory.  
 
 
-## 2. Tutorials
+## 2. Worked examples
+Two real problems run through the lectures and labs. Both run on a laptop without a GPU.
+
+| Example | Question | Used for |
+|---|---|---|
+| [Recycling sorter](examples/recycling) | Which bin does this go in? | Labs and individual coursework |
+| [Chest X-ray triage](examples/chest_xray) | Which X-ray should be read first? | Lectures and labs |
+
 ### Quick start
-Create a micromamba environment `comp0197` and install PyTorch and/or TensorFlow:
+Create a micromamba environment `comp0197` and install PyTorch:
 ``` bash
 micromamba create --name comp0197 python=3.12 -y 
 micromamba activate comp0197 
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu 
+```
+
+Train and test the recycling sorter:
+``` bash
+cd examples/recycling
+python train.py
+python evaluate.py
+```
+
+
+## 3. Legacy tutorials
+These tutorials are from previous years. They are kept for reference and are not needed for the 2026-27 labs or coursework.
+
+Some of them use TensorFlow, which needs one more package:
+``` bash
 pip install tensorflow-cpu 
 ```
 
@@ -48,5 +70,9 @@ Notes:
 [Face image simulation](tutorials/face_gan)
 
 
-## 3. Reading list
+## 4. Reading list
 A collection of books and research papers is provided in the [Reading List](docs/reading.md).
+
+
+## 5. Acknowledgements
+The worked examples use public data from [TrashNet](https://github.com/garythung/trashnet) and [MedMNIST](https://medmnist.com/). AI tools, including Claude, were used to help prepare the code and text of the worked examples.
