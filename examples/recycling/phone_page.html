@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which bin does this go in?</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 0 auto; padding: 1rem; color: #191919; background: #fff; }
+  h1 { font-size: 1.5rem; }
+  label { display: block; padding: 1rem; border-radius: .6rem; background: #257de0; color: #fff; text-align: center; font-size: 1.2rem; cursor: pointer; }
+  input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  input:focus-visible + label { outline: 3px solid #191919; outline-offset: 2px; }
+  img { width: 100%; margin-top: 1rem; border-radius: .6rem; }
+  #answer { font-size: 1.6rem; font-weight: 700; min-height: 2.2rem; margin: 1rem 0 .3rem; }
+  .row { display: grid; grid-template-columns: 6rem 1fr 3rem; gap: .5rem; align-items: center; margin: .3rem 0; }
+  .bar { height: .7rem; border-radius: .2rem; background: #257de0; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>Which bin does this go in?</h1>
+<input type="file" id="file" accept="image/*" disabled>
+<label for="file" id="button">Loading the model…</label>
+<img id="preview" alt="Your photo" hidden>
+<div id="answer" role="status"></div>
+<div id="shares"></div>
+<p><small>The model runs on this device. Your photo is not sent anywhere.</small></p>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+let session, settings;
+
+async function start() {
+  settings = await (await fetch('settings.json')).json();
+  ort.env.wasm.numThreads = 1;
+  session = await ort.InferenceSession.create('sorter.onnx');
+  byId('file').disabled = false;
+  byId('button').textContent = 'Take or choose a photo';
+}
+
+// the same preparation as in network.py: shorter side to 256, middle 224 x 224, then normalise
+function prepare(image) {
+  const scale = 256 / Math.min(image.width, image.height);
+  // halve large photos step by step, which keeps the detail that one big jump would lose
+  let source = image, width = image.width, height = image.height;
+  while (width * scale < width / 2 && Math.min(width, height) > 512) {
+    width = Math.round(width / 2); height = Math.round(height / 2);
+    source = draw(source, 0, 0, width, height, width, height);
+  }
+  const w = image.width * scale, h = image.height * scale;
+  const canvas = draw(source, (224 - w) / 2, (224 - h) / 2, w, h, 224, 224);
+  const pixels = canvas.getContext('2d').getImageData(0, 0, 224, 224).data;
+  const values = new Float32Array(3 * 224 * 224);
+  for (let i = 0; i < 224 * 224; i++)
+    for (let c = 0; c < 3; c++)
+      values[c * 224 * 224 + i] = (pixels[4 * i + c] / 255 - settings.mean[c]) / settings.std[c];
+  return new ort.Tensor('float32', values, [1, 3, 224, 224]);
+}
+
+function draw(source, x, y, w, h, canvasWidth, canvasHeight) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvasWidth; canvas.height = canvasHeight;
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(source, x, y, w, h);
+  return canvas;
+}
+
+async function sort(file) {
+  const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const shares = [...(await session.run({ photo: prepare(image) })).shares.data];
+  const best = shares.indexOf(Math.max(...shares));
+  const bin = settings.bins[settings.classes[best]];
+  byId('answer').textContent = shares[best] < settings.unsure_below ? 'Not sure. Please check the label.' : 'Bin: ' + bin;
+  byId('shares').replaceChildren(...settings.classes.map((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<span>${name}</span><span><div class="bar" style="width:${shares[i] * 100}%"></div></span><span>${Math.round(shares[i] * 100)}%</span>`;
+    return row;
+  }));
+}
+
+byId('file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  byId('answer').textContent = 'Looking…';
+  byId('preview').src = URL.createObjectURL(file);
+  byId('preview').hidden = false;
+  try {
+    await sort(file);
+  } catch (error) {
+    byId('answer').textContent = 'That photo could not be read. Try a .jpg or .png.';
+  }
+  event.target.value = '';
+});
+
+start().catch(error => { byId('button').textContent = 'Could not load the model'; console.error(error); });
+</script>
+</body>
+</html>
