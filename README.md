@@ -7,7 +7,7 @@ The worked examples and the coursework starting code use Python and PyTorch. The
 
 
 ## 2. Worked examples
-Two real problems run through the lectures and labs. Both run on a laptop without a GPU.
+Two real problems run through the lectures and labs. Both run on a laptop without a GPU. Each has a quick baseline that takes minutes, and longer training runs that take hours and need planning.
 
 | Example | Question | Used for |
 |---|---|---|
@@ -15,11 +15,12 @@ Two real problems run through the lectures and labs. Both run on a laptop withou
 | [Chest X-ray triage](examples/chest_xray) | Which X-ray should be read first? | Lectures and labs |
 
 ### Quick start
-Create a micromamba environment `comp0197` and install PyTorch:
+The [set-up page](docs/setup.md) has every step, a script that checks your laptop, and help if something goes wrong. In short, create a micromamba environment `comp0197` and install PyTorch:
 ``` bash
 micromamba create --name comp0197 python=3.12 -y 
 micromamba activate comp0197 
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu 
+pip install -r examples/requirements.txt
 ```
 
 Train and test the recycling sorter:
@@ -75,4 +76,4 @@ A collection of books and research papers is provided in the [Reading List](docs
 
 
 ## 5. Acknowledgements
-The worked examples use public data from [TrashNet](https://github.com/garythung/trashnet) and [MedMNIST](https://medmnist.com/). AI tools, including Claude, were used to help prepare the code and text of the worked examples.
+The worked examples use public data from [TrashNet](https://github.com/garythung/trashnet), [RealWaste](https://github.com/sam-single/realwaste) and [MedMNIST](https://medmnist.com/). AI tools, including Claude, were used to help prepare the code and text of the worked examples.

@@ -1,0 +1,7 @@
+# extra packages for the worked examples; install PyTorch first, as described in docs/setup.md
+gradio
+onnx
+onnxruntime
+onnxscript
+pillow-heif
+psutil
