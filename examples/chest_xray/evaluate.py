@@ -4,10 +4,9 @@ import argparse
 import json
 
 import numpy as np
-import torch
 
 from data import FINDINGS, HERE, load_split
-from network import Net, predict
+from network import load_network, predict
 from train import rank_score
 
 
@@ -26,15 +25,13 @@ if __name__ == '__main__':
         parser.error('--target must be above 0 and at most 1')
 
     output_path = HERE / 'outputs' / args.name
-    saved = torch.load(output_path / 'model.pt', weights_only=True)
-    net = Net()
-    net.load_state_dict(saved['net'])
+    net, size = load_network(output_path / 'model.pt')
 
     ## choose the threshold on the validation set, never on the test set
-    x_val, y_val = load_split('val', saved['size'])
+    x_val, y_val = load_split('val', size)
     threshold = threshold_for(predict(net, x_val), y_val.any(axis=1), args.target)
 
-    x_test, findings = load_split('test', saved['size'])
+    x_test, findings = load_split('test', size)
     scores, labels = predict(net, x_test), findings.any(axis=1)
     flagged = scores >= threshold
     first = np.argsort(-scores)[:len(scores) // 5]  # the 20% of X-rays that would be read first

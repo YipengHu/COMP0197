@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from data import HERE, load_split
-from network import Net, predict, prepare
+from network import build_network, predict, prepare, save_network
 
 
 def rank_score(scores, labels):
@@ -45,7 +45,7 @@ if __name__ == '__main__':
     print(f'{len(x_train)} training and {len(x_val)} validation X-rays')
 
     ## network, loss and optimiser
-    net = Net()
+    net = build_network('small')
     criterion = torch.nn.BCEWithLogitsLoss()
     optimizer = torch.optim.Adam(net.parameters(), lr=args.lr)
     targets = torch.from_numpy(y_train).float()
@@ -67,6 +67,6 @@ if __name__ == '__main__':
               f'({time.time() - start:.0f} seconds)')
         if val_score > best:
             best = val_score
-            torch.save({'net': net.state_dict(), 'size': args.size}, output_path / 'model.pt')
+            save_network(net, 'small', args.size, output_path / 'model.pt')
 
     print(f'Best model saved in {output_path}')
