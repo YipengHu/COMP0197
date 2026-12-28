@@ -1,14 +1,13 @@
 # train script: keeps the pretrained network fixed and trains only the final layer
 
 import argparse
-import csv
 import time
-from datetime import datetime
 
 import torch
 
 from data import CLASSES, HERE, load_split
-from network import batches, build_network
+from network import batches, build_network, save_network
+from run_log import log_run
 
 
 @torch.no_grad()
@@ -62,14 +61,9 @@ if __name__ == '__main__':
             print(f'epoch {epoch + 1:3d}  training accuracy {train_acc:.3f}  validation accuracy {val_acc:.3f}')
 
     ## save the trained model, and add a line to the run log
-    torch.save(net.state_dict(), output_path / 'model.pt')
-    seconds = round(time.time() - start)
-    log_file = HERE / 'outputs' / 'run_log.csv'
-    is_new = not log_file.exists()
-    with open(log_file, 'a', newline='') as f:
-        writer = csv.writer(f)
-        if is_new:
-            writer.writerow(['time', 'name', 'seed', 'epochs', 'lr', 'val_accuracy', 'seconds'])
-        writer.writerow([datetime.now().isoformat(timespec='seconds'), args.name, args.seed, args.epochs,
-                         args.lr, round(val_acc, 4), seconds])
-    print(f'Model saved in {output_path} after {seconds} seconds.')
+    save_network(net, 'mobilenet_v3_small', output_path / 'model.pt')
+    seconds = time.time() - start
+    log_run(name=args.name, status='finished', network='mobilenet_v3_small', start='frozen', data='trashnet',
+            photos=len(train_items), epochs=args.epochs, lr=args.lr, seed=args.seed, val_accuracy=val_acc,
+            hours=seconds / 3600)
+    print(f'Model saved in {output_path} after {seconds:.0f} seconds.')

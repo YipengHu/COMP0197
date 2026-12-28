@@ -76,19 +76,37 @@ def load_split(split):
         return [(IMAGE_PATH / r['file'], r['label']) for r in csv.DictReader(f) if r['split'] == split]
 
 
+def read_label(path):
+    # from the file name, e.g. glass_g07a_012.jpg, or else from the folder, e.g. glass/jar.jpg
+    for name in [path.stem.split('_')[0].lower(), path.parent.name.lower()]:
+        if name in CLASSES:
+            return name
+    return None
+
+
+def read_code(path):
+    # the code of the person who took the photo, e.g. g07a in glass_g07a_012.jpg
+    parts = path.stem.split('_')
+    return parts[1].lower() if len(parts) >= 3 else None
+
+
+def find_photos(folder):
+    # looks in sub-folders too
+    files = sorted(f for f in Path(folder).rglob('*') if f.is_file() and not f.name.startswith('.'))
+    heic = [f for f in files if f.suffix.lower() in ('.heic', '.heif')]
+    if heic:
+        print(f'Skipped {len(heic)} .heic photos: convert them with prepare_photos.py')
+    return [f for f in files if f.suffix.lower() in ('.jpg', '.jpeg', '.png')]
+
+
 def load_folder(folder):
-    # your own photos, in one sub-folder per class, e.g. my_photos/glass/jar1.jpg
-    items = []
-    for sub in sorted(p for p in Path(folder).iterdir() if p.is_dir()):
-        if sub.name not in CLASSES:
-            raise ValueError(f'Folder "{sub.name}" is not one of the classes: {", ".join(CLASSES)}')
-        for f in sorted(sub.iterdir()):
-            if f.suffix.lower() in ('.jpg', '.jpeg', '.png'):
-                items.append((f, sub.name))
-            elif not f.name.startswith('.'):
-                print(f'Skipped {f}: please convert it to .jpg or .png')
+    # your own photos, with the label in each file name
+    photos = [(f, read_label(f)) for f in find_photos(folder)]
+    items = [(f, label) for f, label in photos if label]
+    if len(items) < len(photos):
+        print(f'Skipped {len(photos) - len(items)} photos without a label in their name')
     if not items:
-        raise ValueError(f'No photos found in {folder}')
+        raise ValueError(f'No labelled photos found in {folder}. Names should look like glass_g07a_012.jpg')
     return items
 
 

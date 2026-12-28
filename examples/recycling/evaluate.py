@@ -35,7 +35,7 @@ def save_mistakes(rows, file, max_images=20):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--name', default='baseline', help='the name used in train.py')
-    parser.add_argument('--photos', help='folder of your own photos, with one sub-folder per class')
+    parser.add_argument('--photos', help='folder of your own photos, named like glass_g07a_012.jpg')
     args = parser.parse_args()
 
     items = load_folder(args.photos) if args.photos else load_split('test')
