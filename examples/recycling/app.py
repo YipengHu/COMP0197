@@ -27,6 +27,6 @@ if __name__ == '__main__':
         gr.Markdown(f'# Which bin does this go in?\nTake or choose a photo of one household item. Bins: {PLACE}.')
         photo = gr.Image(type='filepath', sources=['upload', 'webcam'], label='Photo')
         answer = gr.Markdown()
-        details = gr.Label(label='What the model thinks it is')
+        details = gr.Label(label='Probability of each item')
         photo.change(sort, photo, [answer, details])
     page.launch(share=args.share)

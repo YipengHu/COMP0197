@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 PACKAGES = {  # name to import: name to install
     'torch': 'torch', 'torchvision': 'torchvision', 'numpy': 'numpy', 'PIL': 'pillow', 'gradio': 'gradio',
     'onnx': 'onnx', 'onnxscript': 'onnxscript', 'onnxruntime': 'onnxruntime', 'pillow_heif': 'pillow-heif',
-    'psutil': 'psutil',
+    'psutil': 'psutil', 'sklearn': 'scikit-learn', 'transformers': 'transformers',
 }
 
 

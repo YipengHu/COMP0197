@@ -1,4 +1,4 @@
-# long training runs: trains the whole network, saves after every pass, and carries on if it was stopped
+# long training runs: trains the whole network, saves after every epoch, and carries on if it was stopped
 # start it, stop it with Ctrl+C, and run the same command again to carry on
 
 import argparse
@@ -39,7 +39,7 @@ def load_items(sources, photos, per_class, seed):
 
 
 def load_pixels(items, name):
-    # opening photos is slow, so keep small copies (256 x 256) of them in one file for the next pass
+    # opening photos is slow, so keep small copies (256 x 256) of them in one file for the next epoch
     files = [str(path) for path, _ in items]
     key = hashlib.sha256('\n'.join(files).encode()).hexdigest()[:12]
     cache_file = DATA_PATH / f'cache_{name}_{key}.npy'
@@ -95,11 +95,12 @@ if __name__ == '__main__':
     parser.add_argument('--name', required=True, help='results are saved in outputs/<name>')
     parser.add_argument('--network', default='mobilenet_v3_small', choices=NETWORKS)
     parser.add_argument('--start', default='pretrained', choices=['pretrained', 'frozen', 'scratch'],
-                        help='train all of a pretrained network, only its final layer, or a blank network')
+                        help='train all of a pretrained network, only its output layer, or a blank network')
     parser.add_argument('--data', nargs='+', default=['trashnet'], choices=['trashnet', 'realwaste'])
     parser.add_argument('--photos', help='also use a folder of photos named like glass_g07a_012.jpg')
     parser.add_argument('--per-class', type=int, default=0, help='labelled photos per class; 0 uses all')
-    parser.add_argument('--epochs', type=int, default=10, help='passes through the training photos')
+    parser.add_argument('--epochs', type=int, default=10, help='one epoch is one pass through the training photos')
+    parser.add_argument('--planned-hours', type=float, help='your own estimate, kept in the run log')
     parser.add_argument('--max-hours', type=float, default=4, help='stop before going over this budget')
     parser.add_argument('--lr', type=float, help='default: 0.0003 for pretrained, otherwise 0.001')
     parser.add_argument('--seed', type=int, default=0)
@@ -130,7 +131,7 @@ if __name__ == '__main__':
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, args.epochs * steps_per_epoch)
 
     ## carry on from the last save, if there is one
-    settings = {k: v for k, v in vars(args).items() if k != 'max_hours'} | {'num_train': len(y_train)}
+    settings = {k: v for k, v in vars(args).items() if k not in ('max_hours', 'planned_hours')} | {'num_train': len(y_train)}
     first_epoch, best, hours = 0, 0.0, 0.0
     if checkpoint_file.exists():
         saved = torch.load(checkpoint_file, weights_only=True, map_location=device)
@@ -140,7 +141,7 @@ if __name__ == '__main__':
         optimizer.load_state_dict(saved['optimizer'])
         scheduler.load_state_dict(saved['scheduler'])
         first_epoch, best, hours = saved['epoch'], saved['best'], saved['hours']
-        print(f'Carrying on after pass {first_epoch} of {args.epochs}, with {hours:.2f} hours used')
+        print(f'Carrying on after epoch {first_epoch} of {args.epochs}, with {hours:.2f} hours used')
 
     ## train
     status, epoch = 'finished', first_epoch
@@ -148,10 +149,10 @@ if __name__ == '__main__':
         for epoch in range(first_epoch, args.epochs):
             if epoch and hours + hours / epoch > args.max_hours:
                 status = 'out of time'
-                print(f'Another pass would go over {args.max_hours} hours, so stopping here.')
+                print(f'Another epoch would go over {args.max_hours} hours, so stopping here.')
                 break
             start = report = time.time()
-            torch.manual_seed(args.seed * 1000 + epoch)  # a restarted pass sees the same photos in the same order
+            torch.manual_seed(args.seed * 1000 + epoch)  # a restarted epoch sees the same photos in the same order
             net.train(args.start != 'frozen')
             running_loss = 0.0
             for step, idx in enumerate(torch.randperm(len(y_train)).split(32)):
@@ -166,7 +167,7 @@ if __name__ == '__main__':
                 running_loss += loss.item() * len(idx)
                 if time.time() - report > 60:
                     report = time.time()
-                    print(f'  pass {epoch + 1}: {step + 1}/{steps_per_epoch} batches, '
+                    print(f'  epoch {epoch + 1}: {step + 1}/{steps_per_epoch} batches, '
                           f'{(step + 1) * 32 / (report - start):.0f} photos per second')
             val_acc = accuracy(net, x_val, y_val, device)
             hours += (time.time() - start) / 3600
@@ -177,17 +178,17 @@ if __name__ == '__main__':
                              'scheduler': scheduler.state_dict(), 'epoch': epoch + 1, 'best': best,
                              'hours': hours, 'settings': json.dumps(settings)}, checkpoint_file)
             left = hours / (epoch + 1) * (args.epochs - epoch - 1)
-            print(f'pass {epoch + 1}/{args.epochs}  loss {running_loss / len(y_train):.3f}  validation accuracy '
+            print(f'epoch {epoch + 1}/{args.epochs}  loss {running_loss / len(y_train):.3f}  validation accuracy '
                   f'{val_acc:.3f}  used {hours:.2f} hours, about {left:.2f} to go', flush=True)
         else:
             epoch = args.epochs
     except KeyboardInterrupt:
         status = 'stopped'
-        print(f'\nStopped. {epoch} passes are saved. Run the same command again to carry on.')
+        print(f'\nStopped. {epoch} epochs are saved. Run the same command again to carry on.')
 
     if first_epoch < args.epochs:
         log_run(name=args.name, status=status, network=args.network, start=args.start,
                 data='+'.join(args.data + (['photos'] if args.photos else [])), photos=len(y_train), epochs=epoch,
-                lr=args.lr, seed=args.seed, val_accuracy=best, hours=hours)
+                lr=args.lr, seed=args.seed, val_accuracy=best, planned_hours=args.planned_hours, hours=hours)
     if best:
         print(f'Best validation accuracy {best:.3f}. Now run: python evaluate.py --name {args.name}')

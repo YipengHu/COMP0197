@@ -1,5 +1,7 @@
 # extra packages for the worked examples; install PyTorch first, as described in docs/setup.md
 gradio
+scikit-learn
+transformers
 onnx
 onnxruntime
 onnxscript

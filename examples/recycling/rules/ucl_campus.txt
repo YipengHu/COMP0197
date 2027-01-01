@@ -1,0 +1,10 @@
+# UCL campus bins, shortened for teaching from https://www.ucl.ac.uk/sustainable/news/2025/nov/guide-improving-recycling-rate-using-new-4-stream-bins
+# checked on 1 January 2027. This is not an official list
+bins: blue, green, black, orange
+U1. Paper, magazines, newspapers and flattened cardboard go in the blue bin.
+U2. Cans, plastic bottles, plastic containers, glass bottles and glass jars go in the green bin.
+U3. Anything for the green bin must be clean. If it cannot be cleaned, it goes in the black bin.
+U4. Single-use coffee cups go in the black bin.
+U5. Plastic bags, soft plastics, crisp packets and polystyrene go in the black bin.
+U6. Tissues, napkins, chewing gum and wet items go in the black bin.
+U7. Fruit, vegetables, meat, fish, bread, rice, pasta, eggs, tea bags and coffee grounds go in the orange bin, without packaging.

@@ -5,6 +5,8 @@ import argparse
 import csv
 from collections import Counter
 
+from sklearn.metrics import cohen_kappa_score
+
 from data import CLASSES, HERE, find_photos
 from label_photos import photo_id, read_labels
 
@@ -31,6 +33,9 @@ if __name__ == '__main__':
         seconds = sorted(float(labels[p]['seconds']) for p in shared)
         print(f'{name:12s} {seconds[len(seconds) // 2]:6.1f} seconds for a typical photo, {sum(seconds) / 60:.1f} minutes in all')
     print(f'\nSame label for {len(agreed)} of {len(shared)} photos ({len(agreed) / len(shared):.0%})')
+    a, b = zip(*pairs.values())
+    if len(set(a + b)) > 1:
+        print(f"Cohen's kappa {cohen_kappa_score(a, b):.2f}  (0: no better than chance, 1: always agree)")
 
     ## the photos they disagree on, for a decision by hand
     decide_file = LABEL_PATH / f'decide_{args.first}_{args.second}.csv'

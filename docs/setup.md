@@ -57,11 +57,31 @@ python app.py
 
 The first command also downloads the photos and the pretrained network. The last one prints a link that opens your sorter in a browser. Now go to the [recycling example](../examples/recycling).
 
+## 6. Install the language model, before lab 4
+Labs 4 and 6 use [Qwen3-VL](https://ollama.com/library/qwen3-vl:2b-instruct), a small language model that takes text and photos. It runs on your own laptop with [Ollama](https://ollama.com), and nothing you ask it leaves the laptop. It needs 1.9 GB of disk space and about 4 GB of free memory.
+
+``` bash
+micromamba install --name comp0197 -c conda-forge ollama -y
+ollama serve
+```
+
+Leave that running. In a second terminal:
+
+``` bash
+micromamba activate comp0197
+ollama pull qwen3-vl:2b-instruct
+cd examples/recycling
+python assistant.py "Which bin for a coffee cup?"
+```
+
+On a four-core processor without a GPU, an answer took 3 to 7 seconds, and a photo took about 30. If your laptop cannot run it, share your partner's.
+
 ## If something goes wrong
 
 | Problem | Try this |
 |---|---|
 | `command not found: python`, or packages are missing | Run `micromamba activate comp0197` in this terminal |
 | A download stops halfway | Run the same command again |
+| `Cannot reach Ollama` | Run `ollama serve` in another terminal, and leave it running |
 | The speed is much lower than a friend's | Plug the laptop in, close other programs and test again |
 | Nothing works, and the lab is starting | Share a neighbour's laptop today, and ask for help before the next lab |

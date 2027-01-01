@@ -1,4 +1,4 @@
-# networks pretrained on ImageNet, with a new final layer for the waste classes
+# networks pretrained on ImageNet, with a new output layer for the waste classes
 
 import torch
 from torchvision import models, transforms

@@ -14,6 +14,6 @@ if __name__ == '__main__':
 
     probs = predict(load_network(HERE / 'outputs' / args.name / 'model.pt'), [args.photo])[0]
     best = CLASSES[probs.argmax()]
-    print(f'Bin: {BINS[best]}, {PLACE}  (looks like {best}, {probs.max():.0%} confident)')
+    print(f'Bin: {BINS[best]}, {PLACE}  (item: {best}, probability {probs.max():.0%})')
     for p, c in sorted(zip(probs.tolist(), CLASSES), reverse=True):
         print(f'  {c:10s} {p:.0%}')
