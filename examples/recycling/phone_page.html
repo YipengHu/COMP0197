@@ -19,6 +19,7 @@
 </head>
 <body>
 <h1>Which bin does this go in?</h1>
+<p id="place"></p>
 <input type="file" id="file" accept="image/*" disabled>
 <label for="file" id="button">Loading the model…</label>
 <img id="preview" alt="Your photo" hidden>
@@ -36,6 +37,7 @@ async function start() {
   ort.env.wasm.numThreads = 1;
   session = await ort.InferenceSession.create('sorter.onnx');
   byId('file').disabled = false;
+  byId('place').textContent = 'Bins: ' + settings.place;
   byId('button').textContent = 'Take or choose a photo';
 }
 

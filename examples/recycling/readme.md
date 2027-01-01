@@ -1,18 +1,18 @@
 # Which bin does this go in?
 
-You are standing in the kitchen holding an empty yoghurt pot. Paper, mixed recycling or general waste? In this example, you take a photo and a model picks the bin.
+You are standing in a UCL kitchen holding an empty yoghurt pot. Paper, mixed recycling or general waste? In this example, you take a photo and a model picks the bin.
 
 It is the running example for the labs, and the starting point for the individual coursework.
 
 ## The problem in pictures
-The model learns from photos like these. Each one shows a single item and has one of six labels. The labels are then grouped into three bins.
+The model learns from photos like these. Each one shows a single item and has one of six labels. The labels are then grouped into three of the [bins on the UCL campus](https://www.ucl.ac.uk/sustainable/news/2025/nov/guide-improving-recycling-rate-using-new-4-stream-bins): blue for paper and card, green for mixed recycling, and black for general waste.
 
-<img src="../../docs/media/recycling_photos.jpg" alt="Sample photos of cardboard, paper, glass, metal, plastic and trash, grouped into three bins" width="800"/>
+<img src="../../docs/media/recycling_photos.jpg" alt="Sample photos of cardboard, paper, glass, metal, plastic and trash, grouped into UCL's blue, green and black bins" width="800"/>
 
 Some of it looks easy: a brown glass bottle looks like glass. Now compare the envelope with the toothbrush, or the paper cup under "trash" with the paper next to it. **What an item looks like is not always what decides its bin.**
 
 ## How the model decides
-The model does not know what a bin is. It looks at the photo and shares out 100% between the six item types. We then look up the bin for the item type with the largest share.
+The model does not know what a bin is. It looks at the photo and shares out 100% between the six item types. We then look up the bin for the item type with the largest share, using a short list of UCL's rules in `data.py`.
 
 <img src="../../docs/media/recycling_predictions.jpg" alt="Three photos with the model's confidence in each item type and the bin it chose" width="800"/>
 
@@ -41,10 +41,19 @@ The first run downloads the photos (43 MB) and a small pretrained network (10 MB
 | On 379 test photos | Result |
 |---|---|
 | Right item type | 82% (95% interval 78% to 85%) |
-| Right bin | 92% (95% interval 89% to 95%) |
+| Right bin, for UCL's three bins | 92% (95% interval 89% to 95%) |
 | General waste put in a recycling bin | 9 of 21 |
 
 The interval shows how much the score could move with a different set of test photos. Small differences between computers are normal.
+
+**The 92% is only for UCL's bins.** In a Camden flat, for example, one recycling bin takes paper, card, glass, metal and plastic. The same model, on the same photos, would be scored like this:
+
+| Right bin | Our model | Everything in one bin, with no model |
+|---|---|---|
+| UCL campus: three bins | 92% | 55% (all in mixed recycling) |
+| Camden flat: two bins | 96% | 94% (all in recycling) |
+
+The Camden score is higher, but there the model adds almost nothing. So always say whose bins a score is for, and what you would get without a model.
 
 **Would you install this in a kitchen?** 92% sounds good, but almost half of the general waste would end up in a recycling bin.
 
@@ -146,7 +155,7 @@ With `--photos`, about one person in five is kept for checking the model instead
 | | Quick baseline | 12-minute plan |
 |---|---|---|
 | Right item type | 82% | 90% |
-| Right bin | 92% | 96% |
+| Right bin, for UCL's three bins | 92% | 96% |
 | General waste put in a recycling bin | 9 of 21 | 5 of 21 |
 
 That is one run, on photos with plain backgrounds. What would you spend four hours on, and how would you show that it helped in a kitchen?
@@ -180,7 +189,7 @@ Training runs are listed in `outputs/run_log.csv`, including long runs that you 
 
 ## Before you trust the numbers
 - **Some test photos may show an item that is also in the training set.** TrashNet does not say which photos show the same object, so the test score may be too optimistic.
-- **The bins are a simplification.** They follow the [national rules for England](https://www.gov.uk/guidance/simpler-recycling-household-recycling-in-england), where paper and card are normally collected apart from glass, metal and plastic. Councils choose their own containers, so check the local rules.
+- **The bins are UCL's, and simplified.** UCL also has an orange food bin, but there is no food in the photos. Some rules are finer than our six labels: plastic bags go in UCL's black bin, but the sorter sends all plastic to the green one. For a user who lives elsewhere, look up the local rules and change `PLACE` and `BINS` in `data.py`. You don't need to train again, but you do need to evaluate again.
 - **The model always gives an answer.** It has no "not sure", even for a photo of a cat.
 
 ## Data

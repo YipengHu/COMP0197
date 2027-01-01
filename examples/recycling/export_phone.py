@@ -8,7 +8,7 @@ import numpy as np
 import onnxruntime
 import torch
 
-from data import BINS, CLASSES, HERE, load_split
+from data import BINS, CLASSES, HERE, PLACE, load_split
 from network import MEAN, STD, batches, load_network
 
 
@@ -39,7 +39,8 @@ if __name__ == '__main__':
     print(f'Same answer as the original on {same} of {len(paths)} photos')
 
     ## the page and its settings
-    settings = {'classes': CLASSES, 'bins': BINS, 'mean': MEAN, 'std': STD, 'unsure_below': args.unsure_below}
+    settings = {'classes': CLASSES, 'place': PLACE, 'bins': BINS,
+                'mean': MEAN, 'std': STD, 'unsure_below': args.unsure_below}
     with open(output_path / 'settings.json', 'w') as f:
         json.dump(settings, f, indent=2)
     shutil.copy(HERE / 'phone_page.html', output_path / 'index.html')

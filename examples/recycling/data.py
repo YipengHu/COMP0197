@@ -21,7 +21,9 @@ SHA256 = '0bf472790f8b20e5c950d5b5012a9d38af0d3392efd65f8ce171334fc16b07c2'
 CLASSES = ['cardboard', 'glass', 'metal', 'paper', 'plastic', 'trash']
 
 # the decision the user cares about: which bin does each item type go in?
-# councils differ, so check the rules where your user lives
+# these are the bins on the UCL campus. Other places have other rules, so for a user who lives elsewhere,
+# change both lines below. The model does not need training again, but its bin score will change
+PLACE = 'UCL campus'
 BINS = {
     'cardboard': 'paper and card',
     'paper': 'paper and card',

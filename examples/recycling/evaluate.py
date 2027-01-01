@@ -7,7 +7,7 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
-from data import BINS, CLASSES, HERE, load_folder, load_split, open_image
+from data import BINS, CLASSES, HERE, PLACE, load_folder, load_split, open_image
 from network import load_network, predict
 
 
@@ -56,6 +56,7 @@ if __name__ == '__main__':
         'name': args.name,
         'test_set': test_set,
         'photos': len(rows),
+        'bins': PLACE,
         'class_accuracy': round(float(right_class.mean()), 4),
         'class_accuracy_95_interval': interval(right_class),
         'bin_accuracy': round(float(right_bin.mean()), 4),
@@ -67,7 +68,7 @@ if __name__ == '__main__':
     }
 
     ## print and save
-    print(f"\n{args.name} on {test_set} ({len(rows)} photos)")
+    print(f"\n{args.name} on {test_set} ({len(rows)} photos), with the bins for: {PLACE}")
     for key, title in [('class_accuracy', 'Right item type'), ('bin_accuracy', 'Right bin')]:
         low, high = results[key + '_95_interval']
         print(f'  {title:16s} {results[key]:.1%}  (95% interval {low:.1%} to {high:.1%})')
