@@ -5,6 +5,9 @@
 
 `chest_xray_scores.png` is a chart of the baseline model's scores on the ChestMNIST test set.
 
+## Bank messages example
+`bank_predictions.png` is a chart of the baseline model's predictions on three messages written for this module.
+
 ## Recycling example
 `recycling_photos.jpg` and `recycling_predictions.jpg` use photos from [TrashNet](https://github.com/garythung/trashnet) by Gary Thung and Mindy Yang. The photos were resized and arranged, with labels added. TrashNet has this licence:
 
