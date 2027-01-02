@@ -119,6 +119,17 @@ It saves after every epoch, so you can stop it with Ctrl+C and run the same comm
 | How many labels? | `--per-class 20` uses 20 messages of each type |
 | How long? | `--epochs 3` |
 
+On a four-core processor, the plan above took 30 minutes. On the same test messages:
+
+| | Word counts | Fine-tuned Transformer |
+|---|---|---|
+| Accuracy | 88.4% | 92.0% |
+| 95% confidence interval | 87.3% to 89.6% | 91.1% to 93.0% |
+| Wrong answers | 356 | 245 |
+| Accuracy on the 49 messages in `message_pack.csv` that fit a type | 67% | 73% |
+
+That is one run. **Is the gain worth the time, and would a customer notice?**
+
 ## Change something
 Give each experiment its own name, so that it does not overwrite the baseline:
 
