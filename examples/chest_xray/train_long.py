@@ -1,4 +1,4 @@
-# long training runs: larger images, larger networks or more passes, within a budget of hours
+# long training runs: larger images, larger networks or more epochs, within a budget of hours
 # start it, stop it with Ctrl+C, and run the same command again to carry on
 
 import argparse
@@ -49,7 +49,8 @@ if __name__ == '__main__':
     parser.add_argument('--size', type=int, default=64, choices=FILES, help='image size in pixels')
     parser.add_argument('--start', default='pretrained', choices=['pretrained', 'scratch'])
     parser.add_argument('--num-train', type=int, default=0, help='number of training X-rays; 0 uses all')
-    parser.add_argument('--epochs', type=int, default=5, help='passes through the training X-rays')
+    parser.add_argument('--epochs', type=int, default=5, help='one epoch is one pass through the training X-rays')
+    parser.add_argument('--planned-hours', type=float, help='your own estimate, kept in the run log')
     parser.add_argument('--max-hours', type=float, default=4, help='stop before going over this budget')
     parser.add_argument('--lr', type=float, default=3e-4)
     parser.add_argument('--seed', type=int, default=0)
@@ -82,7 +83,7 @@ if __name__ == '__main__':
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, args.epochs * steps_per_epoch)
 
     ## carry on from the last save, if there is one
-    settings = {k: v for k, v in vars(args).items() if k != 'max_hours'}
+    settings = {k: v for k, v in vars(args).items() if k not in ('max_hours', 'planned_hours')}
     first_epoch, best, hours = 0, 0.0, 0.0
     if checkpoint_file.exists():
         saved = torch.load(checkpoint_file, weights_only=True, map_location=device)
@@ -92,7 +93,7 @@ if __name__ == '__main__':
         optimizer.load_state_dict(saved['optimizer'])
         scheduler.load_state_dict(saved['scheduler'])
         first_epoch, best, hours = saved['epoch'], saved['best'], saved['hours']
-        print(f'Carrying on after pass {first_epoch} of {args.epochs}, with {hours:.2f} hours used')
+        print(f'Carrying on after epoch {first_epoch} of {args.epochs}, with {hours:.2f} hours used')
 
     ## train
     status, epoch = 'finished', first_epoch
@@ -100,10 +101,10 @@ if __name__ == '__main__':
         for epoch in range(first_epoch, args.epochs):
             if epoch and hours + hours / epoch > args.max_hours:
                 status = 'out of time'
-                print(f'Another pass would go over {args.max_hours} hours, so stopping here.')
+                print(f'Another epoch would go over {args.max_hours} hours, so stopping here.')
                 break
             start = report = time.time()
-            torch.manual_seed(args.seed * 1000 + epoch)  # a restarted pass sees the same X-rays in the same order
+            torch.manual_seed(args.seed * 1000 + epoch)  # a restarted epoch sees the same X-rays in the same order
             net.train()
             running_loss = 0.0
             for step, order in enumerate(torch.randperm(len(keep)).split(64)):
@@ -118,7 +119,7 @@ if __name__ == '__main__':
                 running_loss += loss.item() * len(idx)
                 if time.time() - report > 60:
                     report = time.time()
-                    print(f'  pass {epoch + 1}: {step + 1}/{steps_per_epoch} batches, '
+                    print(f'  epoch {epoch + 1}: {step + 1}/{steps_per_epoch} batches, '
                           f'{(step + 1) * 64 / (report - start):.0f} X-rays per second', flush=True)
             val_score = rank_score(predict(net, x_val), y_val)
             hours += (time.time() - start) / 3600
@@ -129,18 +130,18 @@ if __name__ == '__main__':
                              'scheduler': scheduler.state_dict(), 'epoch': epoch + 1, 'best': best,
                              'hours': hours, 'settings': json.dumps(settings)}, checkpoint_file)
             left = hours / (epoch + 1) * (args.epochs - epoch - 1)
-            print(f'pass {epoch + 1}/{args.epochs}  loss {running_loss / len(keep):.3f}  validation AUC '
+            print(f'epoch {epoch + 1}/{args.epochs}  loss {running_loss / len(keep):.3f}  validation AUC '
                   f'{val_score:.3f}  used {hours:.2f} hours, about {left:.2f} to go', flush=True)
         else:
             epoch = args.epochs
     except KeyboardInterrupt:
         status = 'stopped'
-        print(f'\nStopped. {epoch} passes are saved. Run the same command again to carry on.')
+        print(f'\nStopped. {epoch} epochs are saved. Run the same command again to carry on.')
 
     if first_epoch < args.epochs:
         log_run({'time': datetime.now().isoformat(timespec='seconds'), 'name': args.name, 'status': status,
                  'network': args.network, 'size': args.size, 'start': args.start, 'xrays': len(keep),
                  'epochs': epoch, 'lr': args.lr, 'seed': args.seed, 'val_auc': round(best, 4),
-                 'hours': round(hours, 3)})
+                 'planned_hours': args.planned_hours, 'hours': round(hours, 3)})
     if best:
         print(f'Best validation AUC {best:.3f}. Now run: python evaluate.py --name {args.name}')

@@ -4,7 +4,7 @@ import argparse
 
 import gradio as gr
 
-from data import BINS, CLASSES, HERE
+from data import BINS, CLASSES, HERE, PLACE
 from network import load_network, predict
 
 
@@ -24,9 +24,9 @@ if __name__ == '__main__':
         return f'# Bin: {BINS[best]}', dict(zip(CLASSES, probs))
 
     with gr.Blocks(title='Which bin does this go in?', analytics_enabled=False) as page:
-        gr.Markdown('# Which bin does this go in?\nTake or choose a photo of one household item.')
+        gr.Markdown(f'# Which bin does this go in?\nTake or choose a photo of one household item. Bins: {PLACE}.')
         photo = gr.Image(type='filepath', sources=['upload', 'webcam'], label='Photo')
         answer = gr.Markdown()
-        details = gr.Label(label='What the model thinks it is')
+        details = gr.Label(label='Probability of each item')
         photo.change(sort, photo, [answer, details])
     page.launch(share=args.share)

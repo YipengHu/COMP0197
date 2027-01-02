@@ -1,0 +1,61 @@
+text,label
+my new card still isnt here and its been 10 days,card_arrival
+Ordered a card two weeks ago. Where is it??,card_arrival
+how long does a card take to get to Scotland,card_delivery_estimate
+if i order today will the card come before friday,card_delivery_estimate
+just got my card in the post what do i do to switch it on,activate_my_card
+Card came this morning. How do I make it work?,activate_my_card
+left my purse on the 73 bus and my card was in it,lost_or_stolen_card
+someone nicked my wallet pls stop my card,lost_or_stolen_card
+"Can't find my card anywhere, think I dropped it in the park",lost_or_stolen_card
+the cashpoint ate my card,card_swallowed
+Machine kept my card and gave me no money,card_swallowed
+typed my pin wrong 3 times and now it wont let me,pin_blocked
+PIN locked. help,pin_blocked
+id like a different pin one i can remember,change_pin
+can i pick my own pin number,change_pin
+forgot the code to get into the app,passcode_forgotten
+app wants a passcode and i have no idea what i set,passcode_forgotten
+"Why was I charged a pound for taking out cash?",cash_withdrawal_charge
+theres a fee on my cash machine withdrawal from saturday,cash_withdrawal_charge
+Tesco took the money twice,transaction_charged_twice
+I can see the same coffee on my statement two times,transaction_charged_twice
+shop said they refunded me last week but nothing has shown up,refund_not_showing_up
+Still waiting to see my refund in the app,refund_not_showing_up
+trainers never arrived and i want my money back,request_refund
+How do I get a refund for something I bought by mistake?,request_refund
+theres a payment to a shop ive never heard of,card_payment_not_recognised
+"Who is this £42 payment to? It wasn't me",card_payment_not_recognised
+card got refused at the till and i definitely have money,declined_card_payment
+Paying online and it keeps saying declined,declined_card_payment
+tapping doesnt work any more but chip is fine,contactless_not_working
+Contactless stopped working on the tube today,contactless_not_working
+sent my landlord the rent and he says he hasnt got it,transfer_not_received_by_recipient
+My sister never received the money I sent her on Monday,transfer_not_received_by_recipient
+how long till a transfer from france gets to me,transfer_timing
+when will a bank transfer i send today arrive,transfer_timing
+sent money to the wrong person can you stop it,cancel_transfer
+I need to cancel a transfer I made five minutes ago,cancel_transfer
+we got married so i need to change my surname,edit_personal_details
+just moved flat how do i update my address,edit_personal_details
+I want to close my account,terminate_account
+not happy with you lot please shut my account down,terminate_account
+what rate do you use for pounds to euros,exchange_rate
+is the exchange rate today better than yesterday,exchange_rate
+can my 15 year old open an account,age_limit
+How old do you have to be to sign up?,age_limit
+does it work with apple pay,apple_pay_or_google_pay
+adding the card to google pay on my new phone,apple_pay_or_google_pay
+my card runs out next month will you send another,card_about_to_expire
+What happens when my card reaches its expiry date?,card_about_to_expire
+What time does your Camden branch close on Saturdays?,none
+can you help me write a cv,none
+Is it going to rain tomorrow?,none
+I'd like a mortgage for a flat in Leeds,none
+how do i renew my passport,none
+Do you have any jobs for students?,none
+my train was cancelled who do i complain to,none
+Thanks that fixed it!,none
+What were your profits last year?,none
+how do i bake bread without yeast,none
+Can I insure my bike with you?,none

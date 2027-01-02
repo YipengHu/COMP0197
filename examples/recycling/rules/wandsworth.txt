@@ -1,0 +1,13 @@
+# Wandsworth household recycling, shortened for teaching from https://www.wandsworth.gov.uk/rubbish-and-recycling/
+# checked on 1 January 2027. This is not an official list
+bins: recycling, rubbish, neither
+W1. Paper, card and flattened cardboard boxes go in the recycling.
+W2. Wet or greasy paper and cardboard, tissues and kitchen roll go in the rubbish.
+W3. Glass bottles and jars go in the recycling. Drinking glasses, Pyrex and mirrors do not.
+W4. Tins, drinks cans, empty aerosol cans, foil and foil trays go in the recycling.
+W5. Plastic bottles, pots, tubs and trays go in the recycling.
+W6. Carrier bags, food pouches, plastic film, crisp packets and polystyrene go in the rubbish.
+W7. Food and drink cartons go in the recycling.
+W8. Paper cups go in the rubbish.
+W9. Everything in the recycling must be clean, dry and empty.
+W10. Batteries and vapes go in neither. They can start a fire.

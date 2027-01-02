@@ -7,12 +7,13 @@ The worked examples and the coursework starting code use Python and PyTorch. The
 
 
 ## 2. Worked examples
-Two real problems run through the lectures and labs. Both run on a laptop without a GPU. Each has a quick baseline that takes minutes, and longer training runs that take hours and need planning.
+Three real problems run through the lectures. All of them run on a laptop without a GPU. Each has a quick baseline, and longer training runs that need planning. The [lab page](docs/labs.md) shows what each lab uses.
 
 | Example | Question | Used for |
 |---|---|---|
-| [Recycling sorter](examples/recycling) | Which bin does this go in? | Labs and individual coursework |
-| [Chest X-ray triage](examples/chest_xray) | Which X-ray should be read first? | Lectures and labs |
+| [Recycling sorter](examples/recycling) | Which bin does this go in? | Labs, and one of two coursework topics |
+| [Bank messages](examples/bank_messages) | What does this customer need? | The other coursework topic |
+| [Chest X-ray triage](examples/chest_xray) | Which X-ray should be read first? | Lectures, and a long run in reading week |
 
 ### Quick start
 The [set-up page](docs/setup.md) has every step, a script that checks your laptop, and help if something goes wrong. In short, create a micromamba environment `comp0197` and install PyTorch:
@@ -76,4 +77,4 @@ A collection of books and research papers is provided in the [Reading List](docs
 
 
 ## 5. Acknowledgements
-The worked examples use public data from [TrashNet](https://github.com/garythung/trashnet), [RealWaste](https://github.com/sam-single/realwaste) and [MedMNIST](https://medmnist.com/). AI tools, including Claude, were used to help prepare the code and text of the worked examples.
+The worked examples use public data from [TrashNet](https://github.com/garythung/trashnet), [RealWaste](https://github.com/sam-single/realwaste), [BANKING77](https://github.com/PolyAI-LDN/task-specific-datasets) and [MedMNIST](https://medmnist.com/), and the open models [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) and [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct). AI tools, including Claude, were used to help prepare the code and text of the worked examples.

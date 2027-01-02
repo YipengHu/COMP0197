@@ -1,4 +1,4 @@
-# train script: keeps the pretrained network fixed and trains only the final layer
+# train script: keeps the pretrained network fixed (frozen) and trains only the output layer
 
 import argparse
 import time

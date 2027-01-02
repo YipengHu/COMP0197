@@ -8,7 +8,7 @@ from data import HERE
 
 LOG_FILE = HERE / 'outputs' / 'run_log.csv'
 COLUMNS = ['time', 'name', 'status', 'network', 'start', 'data', 'photos', 'epochs', 'lr', 'seed',
-           'val_accuracy', 'hours']
+           'val_accuracy', 'planned_hours', 'hours']
 
 
 def log_run(**values):
@@ -22,3 +22,11 @@ def log_run(**values):
         if is_new:
             writer.writeheader()
         writer.writerow(values)
+
+
+def trained_on(name):
+    # the data of every logged run with this name, e.g. {'trashnet+realwaste'}
+    if not LOG_FILE.exists():
+        return set()
+    with open(LOG_FILE, newline='') as f:
+        return {row['data'] for row in csv.DictReader(f) if row['name'] == name}

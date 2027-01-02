@@ -19,11 +19,12 @@
 </head>
 <body>
 <h1>Which bin does this go in?</h1>
+<p id="place"></p>
 <input type="file" id="file" accept="image/*" disabled>
 <label for="file" id="button">Loading the model…</label>
 <img id="preview" alt="Your photo" hidden>
 <div id="answer" role="status"></div>
-<div id="shares"></div>
+<div id="probs"></div>
 <p><small>The model runs on this device. Your photo is not sent anywhere.</small></p>
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.js"></script>
@@ -36,6 +37,7 @@ async function start() {
   ort.env.wasm.numThreads = 1;
   session = await ort.InferenceSession.create('sorter.onnx');
   byId('file').disabled = false;
+  byId('place').textContent = 'Bins: ' + settings.place;
   byId('button').textContent = 'Take or choose a photo';
 }
 
@@ -69,14 +71,14 @@ function draw(source, x, y, w, h, canvasWidth, canvasHeight) {
 
 async function sort(file) {
   const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const shares = [...(await session.run({ photo: prepare(image) })).shares.data];
-  const best = shares.indexOf(Math.max(...shares));
+  const probs = [...(await session.run({ photo: prepare(image) })).probs.data];
+  const best = probs.indexOf(Math.max(...probs));
   const bin = settings.bins[settings.classes[best]];
-  byId('answer').textContent = shares[best] < settings.unsure_below ? 'Not sure. Please check the label.' : 'Bin: ' + bin;
-  byId('shares').replaceChildren(...settings.classes.map((name, i) => {
+  byId('answer').textContent = probs[best] < settings.unsure_below ? 'Not sure. Please check the label.' : 'Bin: ' + bin;
+  byId('probs').replaceChildren(...settings.classes.map((name, i) => {
     const row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = `<span>${name}</span><span><div class="bar" style="width:${shares[i] * 100}%"></div></span><span>${Math.round(shares[i] * 100)}%</span>`;
+    row.innerHTML = `<span>${name}</span><span><div class="bar" style="width:${probs[i] * 100}%"></div></span><span>${Math.round(probs[i] * 100)}%</span>`;
     return row;
   }));
 }
