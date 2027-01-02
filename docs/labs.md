@@ -1,6 +1,6 @@
 # Labs 2026-27
 
-Bring a charged laptop and its charger. Each lab uses only what the lectures before it have covered. Long training runs happen at home.
+Bring a charged laptop and its charger. Each lab builds on the lectures before it. A few terms come up before the lecture that teaches them in full, and are explained in one line here. Long training runs happen at home.
 
 | Date | Lab | Uses | In this repository |
 |---|---|---|---|
@@ -19,15 +19,16 @@ Bring a charged laptop and its charger. Each lab uses only what the lectures bef
 2. Train and test the sorter: `python train.py`, then `python evaluate.py`.
 3. Open it on a phone with `python app.py --share`, and try five real objects.
 
-`evaluate.py` prints a 95% confidence interval. Lecture 6 explains how it is made. For now, read it as the likely range if we had used other photos of the same kind.
+`evaluate.py` prints a 95% confidence interval. Lecture 6 explains how it is made. For now, read it as the likely range if we had used other photos of the same kind. The sorter also starts from a pretrained network: one that has already learned from over a million everyday photos. Lecture 4 covers these.
 
-**At home:** photograph 30 household items, with no people, addresses or documents.
+**At home:** photograph 30 household items, with no people, addresses or documents. Form groups of eight by lab 2.
 
 ## Lab 2: make a dataset
 1. Prepare your photos with `prepare_photos.py`.
 2. Write a labelling guide of at most five rules, then label the same photos as your partner, without looking at each other's answers.
 3. Let the sorter label them too, and compare time and agreement with `compare_labels.py`.
 4. Choose a route: by hand, machine suggests and a person confirms, or machine labels and a person checks a sample.
+5. Write a short dataset record: who collected the photos, the labelling rule, the checks, permission to use them, and known gaps.
 
 ## Lab 3: plan a long training run
 1. Pilot with a few labels: `python train_long.py --name pilot --start frozen --per-class 20 --epochs 2`. Repeat with `pretrained` and `scratch`, and a new name each time.
@@ -56,4 +57,5 @@ Bring a charged laptop and its charger. Each lab uses only what the lectures bef
 
 1. Photograph difficult but real cases for their sorter: poor light, clutter, odd angles.
 2. Give the same photos to the language model with `compare_with_llm.py`. It takes about half a minute for each photo, so use 20 photos or fewer.
-3. Report the three worst failures. Swap back, and answer each one: fix it, limit the use, or accept it.
+3. Test their claim with `evaluate.py --photos`: accuracy with its 95% confidence interval, and recall and precision for general waste.
+4. Report the three worst failures. Swap back, and answer each one: fix it, limit the use, or accept it.

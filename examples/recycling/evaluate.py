@@ -55,6 +55,7 @@ if __name__ == '__main__':
     right_item = np.array([r['predicted'] == r['label'] for r in rows])
     right_bin = np.array([BINS[r['predicted']] == BINS[r['label']] for r in rows])
     waste = [r for r in rows if BINS[r['label']] == 'general waste']
+    called_waste = [r for r in rows if BINS[r['predicted']] == 'general waste']
     spoiled = sum(BINS[r['predicted']] != 'general waste' for r in waste)
     results = {
         'name': args.name,
@@ -67,6 +68,8 @@ if __name__ == '__main__':
         'bin_accuracy_95_interval': interval(right_bin),
         'general_waste_photos': len(waste),
         'general_waste_put_in_recycling': spoiled,
+        'general_waste_recall': round(1 - spoiled / len(waste), 4) if waste else None,
+        'general_waste_precision': round((len(waste) - spoiled) / len(called_waste), 4) if called_waste else None,
         'correct_per_item': {c: f"{sum(r['predicted'] == c for r in rows if r['label'] == c)}/"
                                f"{sum(r['label'] == c for r in rows)}" for c in CLASSES},
     }
@@ -78,6 +81,10 @@ if __name__ == '__main__':
         print(f'  {title:16s} {results[key]:.1%}  (95% confidence interval {low:.1%} to {high:.1%})')
     print('                   the interval is the likely range with other photos of the same kind')
     print(f'  General waste put in a recycling bin: {spoiled} of {len(waste)}')
+    found = len(waste) - spoiled
+    if waste and called_waste:
+        print(f'  General waste: recall {found / len(waste):.0%} ({found} of {len(waste)} were found), '
+              f'precision {found / len(called_waste):.0%} ({found} of {len(called_waste)} sent there belong there)')
     print('\n  true \\ predicted' + ''.join(f'{c:>10s}' for c in CLASSES))
     for c in CLASSES:
         predicted = [r['predicted'] for r in rows if r['label'] == c]
